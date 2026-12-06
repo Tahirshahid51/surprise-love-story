@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#21132f">
+  <title>A Little Love Story</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fff7f1;
+      --muted: #d3c3d5;
+      --pink: #ff91ad;
+      --peach: #ffc69f;
+      --panel: rgba(37, 24, 49, .78);
+      --line: rgba(255, 255, 255, .13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 13%, rgba(119, 68, 127, .35), transparent 35%),
+        radial-gradient(ellipse at 92% 84%, rgba(190, 94, 110, .22), transparent 34%),
+        linear-gradient(145deg, #171326 0%, #2a1938 52%, #351b34 100%);
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body::before, body::after {
+      position: fixed;
+      z-index: -1;
+      width: 18rem;
+      height: 18rem;
+      border: 1px solid rgba(255, 196, 209, .09);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+
+    body::before { top: -11rem; right: 12%; }
+    body::after { bottom: -13rem; left: 7%; width: 24rem; height: 24rem; }
+
+    button { font: inherit; }
+
+    .page {
+      display: grid;
+      min-height: 100svh;
+      place-items: center;
+      padding: 38px 18px;
+    }
+
+    .card {
+      position: relative;
+      width: min(100%, 680px);
+      padding: clamp(26px, 6vw, 52px);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: var(--panel);
+      box-shadow: 0 28px 90px rgba(8, 4, 17, .4), inset 0 1px rgba(255,255,255,.07);
+      text-align: center;
+      backdrop-filter: blur(18px);
+      animation: card-in .65s ease both;
+    }
+
+    .card::before {
+      position: absolute;
+      top: 0;
+      left: 13%;
+      width: 74%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 191, 199, .75), transparent);
+      content: "";
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--peach);
+      font-size: .73rem;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, p { margin-top: 0; }
+
+    h1, h2 {
+      margin-bottom: 14px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      letter-spacing: -.035em;
+    }
+
+    h1 { font-size: clamp(2.2rem, 8vw, 4.2rem); line-height: 1.05; }
+    h2 { font-size: clamp(1.9rem, 6vw, 3rem); }
+
+    .subtle {
+      max-width: 430px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: .98rem;
+      line-height: 1.7;
+    }
+
+    .script {
+      color: #ffd5de;
+      font-family: "Brush Script MT", "Segoe Script", cursive;
+      font-size: clamp(1.3rem, 4vw, 1.8rem);
+      line-height: 1.8;
+    }
+
+    .heart-mark {
+      display: grid;
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 24px;
+      place-items: center;
+      border: 1px solid rgba(255, 190, 207, .35);
+      border-radius: 50%;
+      color: var(--pink);
+      background: rgba(255, 145, 173, .1);
+      font-size: 2rem;
+      animation: heartbeat 1.55s ease-in-out infinite;
+    }
+
+    .code-display {
+      display: flex;
+      min-height: 64px;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 0 auto 18px;
+      color: #ffe3e8;
+      font-size: 1.7rem;
+      letter-spacing: .6em;
+    }
+
+    .code-display span { min-width: 18px; }
+    .code-display .placeholder { color: rgba(255,255,255,.42); }
+
+    .keypad {
+      display: grid;
+      width: min(100%, 300px);
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 0 auto 20px;
+    }
+
+    .key {
+      min-height: 53px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      color: var(--ink);
+      background: rgba(255,255,255,.055);
+      cursor: pointer;
+      transition: background .2s, transform .2s, border-color .2s;
+    }
+
+    .key:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 183, 199, .55);
+      background: rgba(255, 145, 173, .16);
+    }
+
+    .key.utility { color: #e6c6d6; font-size: .85rem; }
+
+    .primary {
+      min-height: 49px;
+      padding: 0 25px;
+      border: 0;
+      border-radius: 999px;
+      color: #311d36;
+      background: linear-gradient(110deg, #ffc4a5, #ff91ad);
+      box-shadow: 0 8px 26px rgba(255, 125, 160, .21);
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform .2s, filter .2s, box-shadow .2s;
+    }
+
+    .primary:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 12px 30px rgba(255,125,160,.32); }
+    .primary:focus-visible, .key:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .message { min-height: 1.4em; margin: 0 0 14px; color: #ffb9c9; font-size: .9rem; }
+
+    .proposal {
+      padding-top: 7px;
+    }
+
+    .love-title {
+      margin: 0 0 24px;
+      color: #ffacc0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(3rem, 12vw, 6.4rem);
+      font-weight: 400;
+      letter-spacing: .03em;
+      text-shadow: 0 0 42px rgba(255, 130, 170, .42);
+      animation: love-in 1.2s cubic-bezier(.16,1,.3,1) both;
+    }
+
+    .love-title span { display: block; color: #fff2eb; font-size: .44em; letter-spacing: .29em; }
+
+    .question { margin: 0 0 24px; color: #fff0ef; font-family: Georgia, serif; font-size: clamp(1.45rem, 5vw, 2rem); }
+    .answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+    .no-button {
+      min-height: 49px;
+      padding: 0 25px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 999px;
+      color: #aa99ad;
+      background: rgba(255,255,255,.035);
+      cursor: not-allowed;
+    }
+
+    .letter {
+      min-height: 174px;
+      margin: 20px 0 26px;
+      padding: 24px clamp(18px, 5vw, 34px);
+      border: 1px solid rgba(255, 211, 218, .16);
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255,255,255,.055), rgba(255,145,173,.045));
+      text-align: left;
+    }
+
+    .letter p { margin: 0; white-space: pre-wrap; }
+    .type-cursor::after { display: inline-block; width: 2px; height: 1em; margin-left: 3px; background: var(--pink); content: ""; vertical-align: -.1em; animation: blink .8s step-end infinite; }
+    .signature { margin-top: 13px !important; color: var(--peach); }
+
+    .progress {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 26px;
+    }
+
+    .progress span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.2); }
+    .progress span.active { width: 19px; border-radius: 5px; background: var(--pink); }
+
+    .memories {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 25px 0 24px;
+    }
+
+    .memory {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 17px;
+      background: rgba(255,255,255,.045);
+      animation: float-in .8s ease both;
+    }
+
+    .memory:nth-child(2) { animation-delay: .14s; }
+    .memory:nth-child(3) { animation-delay: .28s; }
+    .memory svg { display: block; width: 100%; height: auto; }
+    .memory p { margin: 0; padding: 12px 5px 14px; color: #f9dbe1; font-family: Georgia, serif; font-size: clamp(.78rem, 2.4vw, .98rem); }
+
+    .sky { fill: url(#sky); }
+    .scene-sky { fill: url(#sceneSky); }
+    .sun { fill: #ffd79a; }
+    .hill { fill: #4a4355; }
+    .grass { fill: #485344; }
+    .person-dark { fill: #433047; }
+    .person-pink { fill: #bd657f; }
+    .skin { fill: #efbd9a; }
+    .flower { fill: #ffd8e4; }
+
+    .garden-art, .beach-art {
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 19px;
+      background: #e49a88;
+      box-shadow: 0 15px 40px rgba(0,0,0,.2);
+    }
+
+    .garden-art { max-width: 430px; margin: 25px auto; }
+    .beach-art { max-width: 520px; margin: 24px auto; }
+    .garden-art svg, .beach-art svg { display: block; width: 100%; }
+    .wave { animation: wave 4s ease-in-out infinite alternate; transform-origin: center; }
+    .bird { animation: bird 3s ease-in-out infinite alternate; transform-origin: center; }
+    .bird:nth-of-type(2) { animation-delay: .35s; }
+    .bird:nth-of-type(3) { animation-delay: .7s; }
+    .float-heart { animation: drift 5s ease-in-out infinite; }
+    .float-heart:nth-of-type(2) { animation-delay: 1.2s; }
+
+    .footer-note { margin: 22px 0 0; color: rgba(255,255,255,.46); font-size: .76rem; letter-spacing: .06em; }
+    [hidden] { display: none !important; }
+
+    @keyframes heartbeat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.13); } 28% { transform: scale(1); } 42% { transform: scale(1.08); } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes love-in { from { opacity: 0; transform: scale(.82) translateY(14px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes card-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes float-in { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes wave { to { transform: translateX(10px) scaleY(.95); } }
+    @keyframes bird { to { transform: translate(10px,-5px) rotate(5deg); } }
+    @keyframes drift { 50% { transform: translateY(-9px) rotate(8deg); } }
+
+    @media (max-width: 480px) {
+      .page { padding: 20px 13px; }
+      .card { border-radius: 23px; }
+      .memories { gap: 7px; }
+      .memory { border-radius: 13px; }
+      .memory p { padding: 10px 3px 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="card" aria-live="polite">
+      <section id="step-code">
+        <div class="heart-mark" aria-hidden="true">♡</div>
+        <p class="eyebrow">A little surprise, just for you</p>
+        <h1>Unlock my heart</h1>
+        <p class="subtle">Enter the secret code to open your little love story.</p>
+        <div class="code-display" id="code-display" aria-label="No digits entered">
+          <span class="placeholder">·</span><span class="placeholder">·</span><span class="placeholder">·</span>
+        </div>
+        <div class="keypad" aria-label="Secret code keypad">
+          <button class="key" data-digit="1" type="button">1</button>
+          <button class="key" data-digit="2" type="button">2</button>
+          <button class="key" data-digit="3" type="button">3</button>
+          <button class="key" data-digit="4" type="button">4</button>
+          <button class="key" data-digit="5" type="button">5</button>
+          <button class="key" data-digit="6" type="button">6</button>
+          <button class="key" data-digit="7" type="button">7</button>
+          <button class="key" data-digit="8" type="button">8</button>
+          <button class="key" data-digit="9" type="button">9</button>
+          <button class="key utility" data-action="clear" type="button">Clear</button>
+          <button class="key" data-digit="0" type="button">0</button>
+          <button class="key utility" data-action="backspace" type="button" aria-label="Delete last digit">⌫</button>
+        </div>
+        <p class="message" id="code-message" role="status"></p>
+        <button class="primary" id="unlock" type="button">Enter our story&nbsp; →</button>
+        <p class="footer-note">A tiny hint: count the letters in “I love you”.</p>
+      </section>
+
+      <section id="step-proposal" class="proposal" hidden>
+        <p class="eyebrow">One little question</p>
+        <h1 class="love-title"><span>I</span> LOVE <span>YOU</span></h1>
+        <p class="question">Do you love me?</p>
+        <div class="answers">
+          <button class="primary" id="yes-button" type="button">Yes, always ♡</button>
+          <button class="no-button" type="button" disabled aria-disabled="true" title="Only Yes can be selected">No</button>
+        </div>
+        <p class="footer-note">Psst... only one answer works 😉</p>
+      </section>
+
+      <section id="step-letter-one" hidden>
+        <p class="eyebrow">A note from my heart · 01</p>
+        <h2>For my favourite person</h2>
+        <div class="letter script"><p id="letter-one" class="type-cursor"></p></div>
+        <button class="primary next-button" type="button" disabled>Keep going&nbsp; →</button>
+      </section>
+
+      <section id="step-letter-two" hidden>
+        <p class="eyebrow">A note from my heart · 02</p>
+        <h2>And one more thing...</h2>
+        <div class="letter script"><p id="letter-two" class="type-cursor"></p></div>
+        <button class="primary next-button" type="button" disabled>Our little memories&nbsp; →</button>
+      </section>
+
+      <section id="step-memories" hidden>
+        <p class="eyebrow">If our love were a story</p>
+        <h2>These would be my favourite scenes</h2>
+        <p class="subtle">Little moments, big feelings. I would choose every one with you.</p>
+        <div class="memories">
+          <article class="memory">
+            <svg viewBox="0 0 180 130" role="img" aria-label="A person giving flowers to someone they love">
+              <defs><linearGradient id="sceneSky" x2="0" y2="1"><stop stop-color="#f8c5b8"/><stop offset="1" stop-color="#f3a89d"/></linearGradient></defs>
+              <rect width="180" height="130" fill="url(#sceneSky)"/>
+              <circle cx="144" cy="27" r="13" fill="#ffe1aa" opacity=".8"/>
+              <path d="M0 104Q55 83 105 102t75 0v28H0" fill="#71806b"/>
+              <circle cx="60" cy="47" r="11" class="skin"/><path d="M49 60q11-7 22 0l6 38H44z" class="person-dark"/>
+              <circle cx="118" cy="48" r="11" class="skin"/><path d="M107 61q11-8 22 0l5 37h-33z" class="person-pink"/>
+              <path d="M69 68q18 5 31 1" fill="none" stroke="#efbd9a" stroke-width="4" stroke-linecap="round"/>
+              <path d="M96 70l12-16m-12 16 7-20m-7 20 17-11" fill="none" stroke="#648269" stroke-width="2"/>
+              <circle cx="108" cy="53" r="5" class="flower"/><circle cx="103" cy="49" r="4" fill="#ffd66e"/><circle cx="115" cy="58" r="4" fill="#fff0b0"/>
+              <path d="M91 31c-5-7 5-11 8-4 4-7 13-1 7 5l-7 7z" fill="#ff718e"/>
+            </svg>
+            <p>A flower for you</p>
+          </article>
+          <article class="memory">
+            <svg viewBox="0 0 180 130" role="img" aria-label="A couple sharing a warm hug">
+              <rect width="180" height="130" fill="#dca8b0"/>
+              <circle cx="145" cy="25" r="12" fill="#ffe3ad" opacity=".85"/>
+              <path d="M0 105Q65 89 180 105v25H0" fill="#817382"/>
+              <circle cx="73" cy="46" r="12" class="skin"/><path d="M61 59q12-8 24 0l14 42H54z" class="person-dark"/>
+              <circle cx="106" cy="46" r="12" class="skin"/><path d="M94 59q12-8 24 0l12 42H88z" class="person-pink"/>
+              <path d="M65 70q22 20 43 2" fill="none" stroke="#efbd9a" stroke-width="6" stroke-linecap="round"/>
+              <path d="M85 28c-6-8 6-12 9-5 5-7 14 0 7 6l-8 8z" fill="#ff718e"/>
+              <circle cx="31" cy="88" r="13" fill="#f3d9b3" opacity=".35"/><circle cx="150" cy="83" r="18" fill="#f3d9b3" opacity=".25"/>
+            </svg>
+            <p>A hug that feels like home</p>
+          </article>
+          <article class="memory">
+            <svg viewBox="0 0 180 130" role="img" aria-label="A couple walking together through a garden">
+              <rect width="180" height="130" fill="#adc3a4"/>
+              <circle cx="143" cy="26" r="14" fill="#ffedbd" opacity=".9"/>
+              <path d="M0 76Q48 56 94 79t86-3v54H0" fill="#728e69"/>
+              <path d="M62 130q25-35 42-51 18 18 36 51" fill="#d9c19a"/>
+              <circle cx="71" cy="53" r="9" class="skin"/><path d="M62 63h18l7 34H58z" class="person-dark"/>
+              <circle cx="103" cy="53" r="9" class="skin"/><path d="M94 63h18l8 34H91z" class="person-pink"/>
+              <path d="M78 72q8 11 17 0" fill="none" stroke="#efbd9a" stroke-width="3" stroke-linecap="round"/>
+              <path d="M16 91v-28m0 14-7-8m7 13 8-9M155 95V63m0 14-8-8m8 13 8-9" fill="none" stroke="#526f53" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="9" cy="69" r="4" fill="#ffd9e2"/><circle cx="24" cy="70" r="4" fill="#f5d477"/><circle cx="147" cy="69" r="4" fill="#f4d47e"/><circle cx="163" cy="69" r="4" fill="#ffd9e2"/>
+            </svg>
+            <p>A walk with nowhere to be</p>
+          </article>
+        </div>
+        <button class="primary" id="to-beach" type="button">One last moment&nbsp; →</button>
+      </section>
+
+      <section id="step-beach" hidden>
+        <p class="eyebrow">Just you, me, and forever</p>
+        <h2>My favourite place is beside you</h2>
+        <p class="subtle">Watching the sun go down, while our little world stays still.</p>
+        <div class="beach-art">
+          <svg viewBox="0 0 520 300" role="img" aria-label="A couple sitting together on a beach at sunset as birds fly across the sky">
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9d789c"/><stop offset=".52" stop-color="#eea17f"/><stop offset="1" stop-color="#f9c48e"/></linearGradient>
+              <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#6f788e"/><stop offset="1" stop-color="#374b67"/></linearGradient>
+            </defs>
+            <rect width="520" height="300" fill="url(#sky)"/>
+            <circle cx="367" cy="130" r="46" class="sun" opacity=".95"/>
+            <path d="M0 170Q77 160 148 170t146 0 226 0v130H0" fill="url(#sea)"/>
+            <path class="wave" d="M0 190q80-9 160 0t160 0 200 0M0 217q90-8 180 0t180 0 160 0M0 244q74-6 148 0t148 0 148 0" fill="none" stroke="#f8d1bd" stroke-opacity=".48" stroke-width="3"/>
+            <path d="M0 267q95-23 189 0t190-1 141 0v34H0" fill="#bf9b84"/>
+            <path d="M0 278q104-18 205 0t197 0 118 0" fill="none" stroke="#ead0ad" stroke-opacity=".62" stroke-width="3"/>
+            <g fill="none" stroke="#47394d" stroke-width="4" stroke-linecap="round">
+              <path class="bird" d="M91 77q11-12 21 0 10-12 21 0"/>
+              <path class="bird" d="M155 103q9-10 18 0 9-10 18 0"/>
+              <path class="bird" d="M207 68q7-8 14 0 7-8 14 0"/>
+            </g>
+            <g class="float-heart" fill="#ffe2d8" opacity=".8"><path d="M299 75c-6-9 7-14 11-6 5-8 17-1 9 7l-10 10z"/></g>
+            <g fill="#30263a">
+              <path d="M225 244q4-36 25-42 21 7 23 43z"/>
+              <circle cx="247" cy="192" r="11"/>
+              <path d="M266 244q4-30 23-38 20 7 24 38z"/>
+              <circle cx="287" cy="194" r="11"/>
+              <path d="M237 233q-17 1-29 12m70-4q15-9 28-4" fill="none" stroke="#30263a" stroke-width="8" stroke-linecap="round"/>
+              <path d="M220 246h92" fill="none" stroke="#30263a" stroke-width="5" stroke-linecap="round"/>
+              <path d="M232 248l-7 25m60-25 8 25" fill="none" stroke="#30263a" stroke-width="5" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <p class="script">In every sunset, I would still choose you. ♡</p>
+        <button class="primary" id="restart" type="button">Replay our story&nbsp; ↺</button>
+        <p class="footer-note">Made with all my love, just for you.</p>
+      </section>
+      <div class="progress" id="progress" aria-label="Story progress"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const SECRET_CODE = "143";
+      const sections = [
+        document.getElementById("step-code"),
+        document.getElementById("step-proposal"),
+        document.getElementById("step-letter-one"),
+        document.getElementById("step-letter-two"),
+        document.getElementById("step-memories"),
+        document.getElementById("step-beach")
+      ];
+      const progress = document.getElementById("progress");
+      const display = document.getElementById("code-display");
+      const message = document.getElementById("code-message");
+      let enteredCode = "";
+      let typingTimer;
+
+      progress.innerHTML = sections.map((_, index) =>
+        `<span${index === 0 ? ' class="active"' : ""}></span>`
+      ).join("");
+
+      function showStep(index) {
+        window.clearTimeout(typingTimer);
+        sections.forEach((section, current) => { section.hidden = current !== index; });
+        progress.querySelectorAll("span").forEach((dot, current) => {
+          dot.classList.toggle("active", current === index);
+        });
+        const card = document.querySelector(".card");
+        card.style.animation = "none";
+        void card.offsetWidth;
+        card.style.animation = "";
+        if (index === 2) typeLetter("letter-one", "You are the most beautiful part of my life, and everything feels a little brighter with you in it. Your smile is my favourite thing, and every moment we share stays close to my heart. I love you more than words can say.");
+        if (index === 3) typeLetter("letter-two", "I promise to celebrate your happy days, hold your hand through the difficult ones, and welcome every tomorrow by your side. You are the sweetest part of my story—the one I will keep choosing, today, tomorrow, and always.");
+      }
+
+      function renderCode() {
+        display.innerHTML = Array.from({ length: 3 }, (_, index) =>
+          `<span${enteredCode[index] ? "" : ' class="placeholder"'}>${enteredCode[index] || "·"}</span>`
+        ).join("");
+        display.setAttribute("aria-label", `${enteredCode.length} of 3 digits entered`);
+      }
+
+      function addDigit(digit) {
+        if (enteredCode.length < 3) enteredCode += digit;
+        message.textContent = "";
+        renderCode();
+      }
+
+      function unlock() {
+        if (enteredCode === SECRET_CODE) {
+          showStep(1);
+          enteredCode = "";
+          renderCode();
+          message.textContent = "";
+          return;
+        }
+        message.textContent = "That isn't quite it — try the little hint again.";
+        enteredCode = "";
+        renderCode();
+      }
+
+      function typeLetter(elementId, text) {
+        const element = document.getElementById(elementId);
+        const button = element.closest("section").querySelector(".next-button");
+        element.textContent = "";
+        button.disabled = true;
+        button.style.opacity = ".55";
+        let index = 0;
+        const typeNext = () => {
+          if (index < text.length) {
+            element.textContent += text[index];
+            index += 1;
+            typingTimer = window.setTimeout(typeNext, 33);
+          } else {
+            element.classList.remove("type-cursor");
+            button.disabled = false;
+            button.style.opacity = "";
+          }
+        };
+        element.classList.add("type-cursor");
+        typeNext();
+      }
+
+      document.querySelector(".keypad").addEventListener("click", event => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        if (button.dataset.digit) addDigit(button.dataset.digit);
+        if (button.dataset.action === "clear") {
+          enteredCode = "";
+          message.textContent = "";
+          renderCode();
+        }
+        if (button.dataset.action === "backspace") {
+          enteredCode = enteredCode.slice(0, -1);
+          message.textContent = "";
+          renderCode();
+        }
+      });
+
+      document.addEventListener("keydown", event => {
+        if (sections[0].hidden) return;
+        if (/^\d$/.test(event.key)) addDigit(event.key);
+        if (event.key === "Backspace") {
+          enteredCode = enteredCode.slice(0, -1);
+          message.textContent = "";
+          renderCode();
+        }
+        if (event.key === "Enter") unlock();
+      });
+
+      document.getElementById("unlock").addEventListener("click", unlock);
+      document.getElementById("yes-button").addEventListener("click", () => showStep(2));
+      document.querySelectorAll(".next-button").forEach((button, index) => {
+        button.addEventListener("click", () => showStep(index + 3));
+      });
+      document.getElementById("to-beach").addEventListener("click", () => showStep(5));
+      document.getElementById("restart").addEventListener("click", () => {
+        enteredCode = "";
+        renderCode();
+        showStep(0);
+      });
+    })();
+  </script>
+</body>
+</html>
