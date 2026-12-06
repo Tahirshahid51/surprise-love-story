@@ -204,7 +204,15 @@
     .love-title span { display: block; color: #fff2eb; font-size: .44em; letter-spacing: .29em; }
 
     .question { margin: 0 0 24px; color: #fff0ef; font-family: Georgia, serif; font-size: clamp(1.45rem, 5vw, 2rem); }
-    .answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .answers {
+      position: relative;
+      display: flex;
+      min-height: 110px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
 
     .no-button {
       min-height: 49px;
@@ -213,7 +221,8 @@
       border-radius: 999px;
       color: #aa99ad;
       background: rgba(255,255,255,.035);
-      cursor: not-allowed;
+      cursor: pointer;
+      transition: transform .2s ease-out;
     }
 
     .letter {
@@ -312,7 +321,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
@@ -352,7 +361,7 @@
         <p class="question">Do you love me?</p>
         <div class="answers">
           <button class="primary" id="yes-button" type="button">Yes, always ♡</button>
-          <button class="no-button" type="button" disabled aria-disabled="true" title="Only Yes can be selected">No</button>
+          <button class="no-button" type="button" title="Try to catch it!">No</button>
         </div>
         <p class="footer-note">Psst... only one answer works 😉</p>
       </section>
@@ -575,6 +584,37 @@
 
       document.getElementById("unlock").addEventListener("click", unlock);
       document.getElementById("yes-button").addEventListener("click", () => showStep(2));
+      const noButton = document.querySelector(".no-button");
+      const answers = noButton.parentElement;
+      const yesButton = document.getElementById("yes-button");
+      let noButtonStart;
+
+      noButton.addEventListener("click", () => {
+        const area = answers.getBoundingClientRect();
+        const yes = yesButton.getBoundingClientRect();
+        if (!noButtonStart) {
+          noButtonStart = { left: noButton.offsetLeft, top: noButton.offsetTop };
+        }
+
+        const maxLeft = Math.max(0, answers.clientWidth - noButton.offsetWidth);
+        const maxTop = Math.max(0, answers.clientHeight - noButton.offsetHeight);
+        let left = noButtonStart.left;
+        let top = noButtonStart.top;
+
+        for (let attempt = 0; attempt < 20; attempt += 1) {
+          left = Math.floor(Math.random() * (maxLeft + 1));
+          top = Math.floor(Math.random() * (maxTop + 1));
+          const overlapsYes = area.left + left < yes.right + 8 &&
+            area.left + left + noButton.offsetWidth > yes.left - 8 &&
+            area.top + top < yes.bottom + 8 &&
+            area.top + top + noButton.offsetHeight > yes.top - 8;
+          if (!overlapsYes) break;
+        }
+
+        noButton.style.transform =
+          `translate(${left - noButtonStart.left}px, ${top - noButtonStart.top}px)`;
+      });
+
       document.querySelectorAll(".next-button").forEach((button, index) => {
         button.addEventListener("click", () => showStep(index + 3));
       });
